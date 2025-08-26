@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Tower Defense - Abe Jungle Tema</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: center;
+            height: 100vh;
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        #stats {
+            width: 200px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: left;
+            margin-right: 10px;
+            height: auto;
+        }
+        #towerMenu {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 10;
+        }
+        #towerMenu button {
+            width: 60px;
+            height: 60px;
+            font-size: 2em;
+            background: #333;
+            color: #fff;
+            border: 1px solid #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        #towerMenu button:hover {
+            background: #555;
+        }
+        #towerMenu button .cost {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            font-size: 0.6em;
+            background: rgba(0,0,0,0.5);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        #upgradeBtn, #sellBtn {
+            display: none;
+        }
+        .towerStats {
+            margin-top: 10px;
+            font-size: 0.8em;
+        }
+        canvas {
+            border: 1px solid #fff;
+            cursor: pointer;
+            touch-action: none;
+        }
+        #startMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        #startMenu h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        #startMenu button {
+            font-size: 1.5em;
+            padding: 10px 20px;
+            background: #444;
+            color: #fff;
+            border: 2px solid #fff;
+            cursor: pointer;
+        }
+        #startMenu button:hover {
+            background: #666;
+        }
+        #gameOver {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        #gameOver h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        #gameOver button {
+            font-size: 1.5em;
+            padding: 10px 20px;
+            background: #444;
+            color: #fff;
+            border: 2px solid #fff;
+            cursor: pointer;
+        }
+        #gameOver button:hover {
+            background: #666;
+        }
+        #prepTimer {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2em;
+            z-index: 15;
+        }
+        #towerInfo {
+            position: absolute;
+            bottom: 80px; /* Adjusted for bottom menu */
+            left: 220px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 10;
+            display: none;
+        }
+        #nextWaveBtn {
+            position: absolute;
+            top: 10px;
+            left: 220px;
+            padding: 10px;
+            background: #444;
+            color: #fff;
+            border: 2px solid #fff;
+            cursor: pointer;
+            z-index: 10;
+            display: none;
+        }
+        #nextWaveBtn:hover {
+            background: #666;
+        }
+        #cancelPlaceBtn {
+            position: absolute;
+            top: 50px;
+            left: 220px;
+            padding: 5px;
+            background: #444;
+            color: #fff;
+            border: 2px solid #fff;
+            cursor: pointer;
+            z-index: 10;
+            display: none;
+        }
+        #cancelPlaceBtn:hover {
+            background: #666;
+        }
+        #upgradeChoices {
+            position: absolute;
+            top: 100px;
+            left: 220px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 10;
+            display: none;
+        }
+        #upgradeChoices button {
+            margin: 5px;
+            padding: 5px 10px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #fff;
+            cursor: pointer;
+        }
+        #upgradeChoices button:hover {
+            background: #555;
+        }
+        #speedBtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 10px;
+            background: #444;
+            color: #fff;
+            border: 2px solid #fff;
+            cursor: pointer;
+            z-index: 10;
+            display: none;
+        }
+        #speedBtn:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <div id="stats" style="display: none;">
+        <p>Score: <span id="score">0</span></p>
+        <p>Liv: <span id="lives">25</span></p>
+        <p>Guld: <span id="gold">150</span></p>
+        <p>Level: <span id="level">1</span></p>
+        <p>Wave: <span id="wave">1</span></p>
+        <button id="upgradeBtn">Opgrader Tårn</button>
+        <button id="sellBtn">Sælg Tårn (få 75% tilbage)</button>
+    </div>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <div id="towerMenu" style="display: none;">
+        <button id="placeNormalTower" title="Placer Abe med Bue (40 guld)\nDamage: 30, Range: 96, Rate: 700ms">🏹<span class="cost">40</span></button>
+        <button id="placeSplashTower" title="Placer Abe med Kanon (70 guld)\nDamage: 50 (splash 36), Range: 78, Rate: 1400ms">💣<span class="cost">70</span></button>
+        <button id="placeSlowTower" title="Placer Abe med Iskanon (90 guld)\nDamage: 20, Slow: 2s (AoE 50), Range: 120, Rate: 900ms">❄️<span class="cost">90</span></button>
+        <button id="placeSniperTower" title="Placer Sniper Abe (150 guld)\nDamage: 100, Range: 180, Rate: 3000ms">🔭<span class="cost">150</span></button>
+        <button id="placeFarmTower" title="Placer Banan Farm (100 guld)\nGold Gen: 15 per wave, Boost Range: 100">🍌<span class="cost">100</span></button>
+        <button id="placeLaserTower" title="Placer Laser Abe (120 guld)\nDamage: 40, Range: 150, Rate: 1000ms">⚡<span class="cost">120</span></button>
+        <button id="placeChainsawTower" title="Placer Abe med Motorsav (100 guld)\nDamage: 20, Range: 60 (AoE), Rate: 500ms">🪚<span class="cost">100</span></button>
+    </div>
+    <div id="startMenu">
+        <h1>Ultimate Tower Defense</h1>
+        <p>Abe-tema i junglen: Beskyt basen mod invaderende dyr!</p>
+        <button id="startButton">Start Spil</button>
+    </div>
+    <div id="gameOver">
+        <h1>Game Over!</h1>
+        <p>Din score: <span id="finalScore"></span></p>
+        <button id="restartButton">Genstart</button>
+        <button id="startAct2Button" style="display: none;">Start Act 2</button>
+        <button id="startAct3Button" style="display: none;">Start Act 3</button>
+        <button id="startAct4Button" style="display: none;">Start Act 4</button>
+    </div>
+    <div id="prepTimer" style="display: none;">Forberedelsestid: 20</div>
+    <div id="towerInfo"></div>
+    <button id="nextWaveBtn" style="display: none;">Next Wave</button>
+    <button id="cancelPlaceBtn" style="display: none;">Annuller Placering</button>
+    <div id="upgradeChoices" style="display: none;">
+        <button id="choice1Btn"></button>
+        <button id="choice2Btn"></button>
+        <button id="choice3Btn"></button>
+    </div>
+    <button id="speedBtn" style="display: none;">1x</button>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const stats = document.getElementById('stats');
+        const towerMenu = document.getElementById('towerMenu');
+        const scoreEl = document.getElementById('score');
+        const livesEl = document.getElementById('lives');
+        const goldEl = document.getElementById('gold');
+        const levelEl = document.getElementById('level');
+        const waveEl = document.getElementById('wave');
+        const startMenu = document.getElementById('startMenu');
+        const gameOver = document.getElementById('gameOver');
+        const finalScoreEl = document.getElementById('finalScore');
+        const startButton = document.getElementById('startButton');
+        const restartButton = document.getElementById('restartButton');
+        const startAct2Button = document.getElementById('startAct2Button');
+        const startAct3Button = document.getElementById('startAct3Button');
+        const startAct4Button = document.getElementById('startAct4Button');
+        const prepTimerEl = document.getElementById('prepTimer');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        const sellBtn = document.getElementById('sellBtn');
+        const towerInfo = document.getElementById('towerInfo');
+        const nextWaveBtn = document.getElementById('nextWaveBtn');
+        const cancelPlaceBtn = document.getElementById('cancelPlaceBtn');
+        const upgradeChoices = document.getElementById('upgradeChoices');
+        const choice1Btn = document.getElementById('choice1Btn');
+        const choice2Btn = document.getElementById('choice2Btn');
+        const choice3Btn = document.getElementById('choice3Btn');
+        const speedBtn = document.getElementById('speedBtn');
+
+        // Spil variabler
+        let score = 0;
+        let lives = 25;
+        let gold = 150;
+        let level = 1;
+        let wave = 1;
+        let stage = 1;
+        let enemies = [];
+        let towers = [];
+        let projectiles = [];
+        let particles = [];
+        let effects = [];
+        let areas = [];
+        let lasers = [];
+        let placingTowerType = null;
+        let lastWaveTime = 0;
+        let waveInterval = 20000;
+        let enemiesPerWave = 8;
+        let enemyTypes = ['ant', 'spider', 'mouse', 'snail'];
+        let gameRunning = false;
+        let selectedTower = null;
+        let prepTime = 20;
+        let prepTimer = null;
+        let inPrepPhase = false;
+        let lastFrameTime = 0;
+        const fps = 60;
+        const frameInterval = 1000 / fps;
+        const goldMultiplier = 0.35; // 30% less than previous 0.5
+        let mouseX = 0;
+        let mouseY = 0;
+        let fastMode = false;
+
+        // Paths for different acts
+        const act1path = [
+            {x: 0, y: 300},
+            {x: 150, y: 300},
+            {x: 150, y: 100},
+            {x: 300, y: 100},
+            {x: 300, y: 400},
+            {x: 450, y: 400},
+            {x: 450, y: 200},
+            {x: 600, y: 200},
+            {x: 600, y: 500},
+            {x: 750, y: 500},
+            {x: 750, y: 300},
+            {x: 800, y: 300}
+        ];
+
+        const act2path = [
+            {x: 0, y: 200},
+            {x: 100, y: 200},
+            {x: 100, y: 400},
+            {x: 200, y: 400},
+            {x: 200, y: 100},
+            {x: 300, y: 100},
+            {x: 300, y: 500},
+            {x: 400, y: 500},
+            {x: 400, y: 300},
+            {x: 500, y: 300},
+            {x: 500, y: 100},
+            {x: 600, y: 100},
+            {x: 600, y: 400},
+            {x: 700, y: 400},
+            {x: 700, y: 200},
+            {x: 800, y: 200}
+        ];
+
+        const act3path = [
+            {x: 0, y: 100},
+            {x: 50, y: 100},
+            {x: 50, y: 300},
+            {x: 150, y: 300},
+            {x: 150, y: 500},
+            {x: 250, y: 500},
+            {x: 250, y: 200},
+            {x: 350, y: 200},
+            {x: 350, y: 400},
+            {x: 450, y: 400},
+            {x: 450, y: 100},
+            {x: 550, y: 100},
+            {x: 550, y: 500},
+            {x: 650, y: 500},
+            {x: 650, y: 300},
+            {x: 750, y: 300},
+            {x: 750, y: 100},
+            {x: 800, y: 100}
+        ];
+
+        const act4path = [
+            {x: 0, y: 400},
+            {x: 50, y: 400},
+            {x: 50, y: 200},
+            {x: 150, y: 200},
+            {x: 150, y: 500},
+            {x: 250, y: 500},
+            {x: 250, y: 100},
+            {x: 350, y: 100},
+            {x: 350, y: 300},
+            {x: 450, y: 300},
+            {x: 450, y: 500},
+            {x: 550, y: 500},
+            {x: 550, y: 200},
+            {x: 650, y: 200},
+            {x: 650, y: 400},
+            {x: 750, y: 400},
+            {x: 750, y: 100},
+            {x: 800, y: 100}
+        ];
+
+        // Tegn baggrund with improvements
+        function drawBackground() {
+            if (stage === 1) {
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#228B22');
+                grad.addColorStop(1, '#556B2F');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // More trees and vines for denser jungle
+                drawTree(50, 50, 1.2);
+                drawTree(200, 550, 1);
+                drawTree(650, 100, 1.5);
+                drawTree(750, 500, 0.8);
+                drawTree(400, 350, 1.1);
+                drawTree(100, 450, 1.0);
+                drawTree(550, 50, 1.3);
+                drawVine(100, 100, 150, 200);
+                drawVine(500, 200, 550, 300);
+                drawVine(300, 50, 350, 150);
+                drawVine(700, 400, 750, 500);
+                // More grass and flowers
+                ctx.fillStyle = '#32CD32';
+                ctx.beginPath();
+                ctx.moveTo(100, 550);
+                ctx.lineTo(110, 520);
+                ctx.lineTo(120, 550);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(300, 580);
+                ctx.lineTo(310, 550);
+                ctx.lineTo(320, 580);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(500, 550);
+                ctx.lineTo(510, 520);
+                ctx.lineTo(520, 550);
+                ctx.fill();
+                // Flowers
+                ctx.fillStyle = '#FF69B4';
+                ctx.beginPath();
+                ctx.arc(150, 570, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FFFF00';
+                ctx.beginPath();
+                ctx.arc(150, 570, 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (stage === 2) {
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#A9A9A9');
+                grad.addColorStop(1, '#696969');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                drawRock(100, 500);
+                drawRock(300, 400);
+                drawRock(600, 550);
+                drawRock(200, 100);
+                drawRock(700, 300);
+                drawMountain(400, 0);
+                drawMountain(100, 50);
+                drawMountain(600, 100);
+                // More snow
+                ctx.fillStyle = '#FFF';
+                ctx.beginPath();
+                ctx.arc(400, 100, 50, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(200, 200, 30, 0, Math.PI * 2);
+                ctx.fill();
+                // Snowflakes
+                ctx.fillStyle = '#FFF';
+                for (let i = 0; i < 20; i++) {
+                    ctx.beginPath();
+                    ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 1 + Math.random() * 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (stage === 3) {
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#EDC9Af');
+                grad.addColorStop(1, '#F4A460');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                drawRock(100, 500);
+                drawRock(300, 400);
+                drawRock(600, 550);
+                drawMountain(400, 0);
+                // Add sand or something
+                ctx.fillStyle = '#FFF8DC';
+                ctx.beginPath();
+                ctx.arc(400, 500, 50, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (stage === 4) {
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#000033');
+                grad.addColorStop(1, '#000066');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Stars
+                ctx.fillStyle = 'white';
+                for (let i = 0; i < 100; i++) {
+                    ctx.beginPath();
+                    ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Planets
+                ctx.fillStyle = 'blue';
+                ctx.beginPath();
+                ctx.arc(100, 100, 50, 0, Math.PI * 2);
+                ctx.fill();
+                // Rings
+                ctx.strokeStyle = 'lightblue';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.ellipse(100, 100, 60, 20, Math.PI / 4, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawTree(x, y, scale = 1) {
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(x - 10 * scale, y, 20 * scale, 100 * scale);
+            ctx.fillStyle = '#006400';
+            ctx.beginPath();
+            ctx.arc(x, y - 30 * scale, 40 * scale, 0, Math.PI * 2);
+            ctx.arc(x - 30 * scale, y, 35 * scale, 0, Math.PI * 2);
+            ctx.arc(x + 30 * scale, y, 35 * scale, 0, Math.PI * 2);
+            ctx.arc(x, y + 30 * scale, 30 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            // Improved leaves with more details
+            ctx.fillStyle = '#228B22';
+            ctx.beginPath();
+            ctx.arc(x - 20, y - 20, 10, 0, Math.PI * 2);
+            ctx.arc(x + 20, y + 20, 10, 0, Math.PI * 2);
+            ctx.arc(x - 10, y + 40, 8, 0, Math.PI * 2);
+            ctx.arc(x + 10, y - 40, 8, 0, Math.PI * 2);
+            ctx.fill();
+            // Add bark texture
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x - 5, y + 20);
+            ctx.lineTo(x + 5, y + 40);
+            ctx.stroke();
+        }
+
+        function drawVine(x1, y1, x2, y2) {
+            ctx.strokeStyle = '#228B22';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo((x1 + x2)/2, (y1 + y2)/2 - 50, x2, y2);
+            ctx.stroke();
+            // Add more leaves
+            ctx.fillStyle = '#006400';
+            ctx.beginPath();
+            ctx.arc((x1 + x2)/2, (y1 + y2)/2 - 50, 5, 0, Math.PI * 2);
+            ctx.arc((x1 + x2)/2 + 10, (y1 + y2)/2 - 40, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawRock(x, y) {
+            ctx.fillStyle = '#808080';
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 50, y - 20);
+            ctx.lineTo(x + 100, y);
+            ctx.lineTo(x + 80, y + 50);
+            ctx.lineTo(x + 20, y + 50);
+            ctx.closePath();
+            ctx.fill();
+            // Improved texture
+            ctx.strokeStyle = '#696969';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x + 25, y + 10);
+            ctx.lineTo(x + 75, y + 20);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x + 40, y + 30);
+            ctx.lineTo(x + 60, y + 40);
+            ctx.stroke();
+        }
+
+        function drawMountain(x, y) {
+            ctx.fillStyle = '#696969';
+            ctx.beginPath();
+            ctx.moveTo(x - 200, canvas.height);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x + 200, canvas.height);
+            ctx.closePath();
+            ctx.fill();
+            // Improved ridges
+            ctx.strokeStyle = '#A9A9A9';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x - 100, canvas.height - 100);
+            ctx.lineTo(x, y + 50);
+            ctx.lineTo(x + 100, canvas.height - 100);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x - 50, canvas.height - 150);
+            ctx.lineTo(x, y + 100);
+            ctx.lineTo(x + 50, canvas.height - 150);
+            ctx.stroke();
+        }
+
+        // Tegn path with texture
+        function drawPath() {
+            ctx.strokeStyle = stage === 1 ? '#8B4513' : stage === 2 ? '#A9A9A9' : stage === 3 ? '#F4A460' : stage === 4 ? '#00008B' : '#8B4513';
+            ctx.lineWidth = 30;
+            ctx.beginPath();
+            ctx.moveTo(path[0].x, path[0].y);
+            for (let i = 1; i < path.length; i++) {
+                ctx.lineTo(path[i].x, path[i].y);
+            }
+            ctx.stroke();
+
+            // Add path texture
+            ctx.fillStyle = stage === 1 ? '#D2691E' : stage === 2 ? '#C0C0C0' : stage === 3 ? '#EDC9AF' : stage === 4 ? '#4B0082' : '#D2691E';
+            for (let i = 0; i < path.length - 1; i++) {
+                const p1 = path[i];
+                const p2 = path[i+1];
+                ctx.beginPath();
+                ctx.arc((p1.x + p2.x)/2, (p1.y + p2.y)/2, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Check on path
+        function isOnPath(x, y) {
+            const buffer = 25;
+            for (let i = 0; i < path.length - 1; i++) {
+                const p1 = path[i];
+                const p2 = path[i + 1];
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                const proj = ((x - p1.x) * dx + (y - p1.y) * dy) / len;
+                if (proj >= 0 && proj <= len) {
+                    const dist = Math.abs((y - p1.y) * dx - (x - p1.x) * dy) / len;
+                    if (dist < buffer) return true;
+                }
+            }
+            return false;
+        }
+
+        function isOverlapping(x, y) {
+            let overlap = false;
+            towers.forEach(t => {
+                const dx = (t.x + 25) - x;
+                const dy = (t.y + 25) - y;
+                if (Math.sqrt(dx*dx + dy*dy) < 50) overlap = true;
+            });
+            return overlap;
+        }
+
+        class Particle {
+            constructor(x, y, vx, vy, color, lifetime) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.color = color;
+                this.lifetime = lifetime;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.lifetime--;
+                return this.lifetime > 0;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        class Effect {
+            constructor(x, y, type, size = 1) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.size = size;
+                this.frame = 0;
+            }
+            update() {
+                this.frame += 0.2;
+                return this.frame < 5;
+            }
+            draw() {
+                if (this.type === 'explosion') {
+                    const r = (20 * this.size) + this.frame * (10 * this.size);
+                    const alpha = 1 - this.frame / 5;
+                    ctx.fillStyle = `rgba(255, ${255 - this.frame * 50}, 0, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        class Area {
+            constructor(x, y, radius, duration, damage, ticks, type) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.duration = duration;
+                this.damage = damage;
+                this.ticks = ticks;
+                this.type = type;
+                this.startTime = Date.now();
+                this.lastTick = Date.now();
+                this.interval = duration / ticks;
+            }
+            update() {
+                const now = Date.now();
+                if (now - this.startTime > this.duration) return false;
+                if (now - this.lastTick > this.interval) {
+                    this.lastTick = now;
+                    this.ticks--;
+                    enemies.forEach(e => {
+                        const dx = e.x - this.x;
+                        const dy = e.y - this.y;
+                        if (Math.sqrt(dx * dx + dy * dy) < this.radius) {
+                            e.health -= this.damage;
+                            if (e.health <= 0) {
+                                score += e.value;
+                                gold += e.value;
+                                e.remove();
+                            }
+                        }
+                    });
+                }
+                return this.ticks > 0;
+            }
+            draw() {
+                if (this.type === 'burn') {
+                    ctx.fillStyle = 'rgba(255, 100, 0, 0.3)';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        class Laser {
+            constructor(tower, endX, endY, width, color = 'red') {
+                this.startX = tower.x + 25;
+                this.startY = tower.y + 25;
+                this.endX = endX;
+                this.endY = endY;
+                this.width = width;
+                this.color = color;
+                this.time = Date.now();
+            }
+            update() {
+                return Date.now() - this.time < 100;
+            }
+            draw() {
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = this.width;
+                ctx.beginPath();
+                ctx.moveTo(this.startX, this.startY);
+                ctx.lineTo(this.endX, this.endY);
+                ctx.stroke();
+            }
+        }
+
+        class Enemy {
+            constructor(type) {
+                this.x = path[0].x;
+                this.y = path[0].y;
+                this.width = 30;
+                this.height = 30;
+                this.pathIndex = 0;
+                this.type = type;
+                this.slowTime = 0;
+                this.slowFactor = 1;
+                this.freezeTime = 0;
+                this.baseSpeed = 0;
+                this.animationFrame = 0;
+                let baseHealth = 0;
+                if (type === 'ant') {
+                    this.baseSpeed = 1.8 + (level * 0.15);
+                    baseHealth = 80 + level * 15;
+                    this.color = 'black';
+                    this.value = Math.floor(25 * goldMultiplier);
+                } else if (type === 'mouse') {
+                    this.baseSpeed = 3 + (level * 0.15);
+                    baseHealth = 50 + level * 8;
+                    this.color = 'gray';
+                    this.value = Math.floor(20 * goldMultiplier);
+                } else if (type === 'spider') {
+                    this.baseSpeed = 1.2 + (level * 0.08);
+                    baseHealth = 150 + level * 25;
+                    this.color = 'brown';
+                    this.value = Math.floor(40 * goldMultiplier);
+                } else if (type === 'snail') {
+                    this.baseSpeed = (1.8 * 0.6) + (level * 0.08);
+                    baseHealth = (80 * 5) + level * 75;
+                    this.color = 'green';
+                    this.value = Math.floor(60 * goldMultiplier);
+                } else if (type === 'bird') {
+                    this.baseSpeed = 2.5 + (level * 0.12);
+                    baseHealth = 60 + level * 10;
+                    this.color = 'blue';
+                    this.value = Math.floor(30 * goldMultiplier);
+                    this.flying = true;
+                } else if (type === 'wolf') {
+                    this.baseSpeed = 2.5 + (level * 0.15);
+                    baseHealth = 100 + level * 20;
+                    this.color = 'darkgray';
+                    this.value = Math.floor(35 * goldMultiplier);
+                } else if (type === 'bear') {
+                    this.baseSpeed = 1.0 + (level * 0.1);
+                    baseHealth = 300 + level * 50;
+                    this.color = 'darkbrown';
+                    this.value = Math.floor(50 * goldMultiplier);
+                } else if (type === 'snake') {
+                    this.baseSpeed = 2.0 + (level * 0.12);
+                    baseHealth = 80 + level * 15;
+                    this.color = 'green';
+                    this.value = Math.floor(25 * goldMultiplier);
+                } else if (type === 'boss') {
+                    this.baseSpeed = 1.0 + (level * 0.05);
+                    baseHealth = 800 + level * 150;
+                    this.color = 'purple';
+                    this.value = Math.floor(150 * goldMultiplier);
+                    this.width = 50;
+                    this.height = 50;
+                } else if (type === 'scorpion') {
+                    this.baseSpeed = 2.2 + (level * 0.1);
+                    baseHealth = 120 + level * 20;
+                    this.color = 'black';
+                    this.value = Math.floor(35 * goldMultiplier);
+                } else if (type === 'vulture') {
+                    this.baseSpeed = 3.0 + (level * 0.12);
+                    baseHealth = 70 + level * 12;
+                    this.color = 'brown';
+                    this.value = Math.floor(30 * goldMultiplier);
+                    this.flying = true;
+                } else if (type === 'camel') {
+                    this.baseSpeed = 1.5 + (level * 0.1);
+                    baseHealth = 200 + level * 30;
+                    this.color = 'sandybrown';
+                    this.value = Math.floor(45 * goldMultiplier);
+                } else if (type === 'sandworm') {
+                    this.baseSpeed = 1.0 + (level * 0.08);
+                    baseHealth = 300 + level * 50;
+                    this.color = 'sienna';
+                    this.value = Math.floor(50 * goldMultiplier);
+                } else if (type === 'mummy') {
+                    this.baseSpeed = 1.2 + (level * 0.08);
+                    baseHealth = 180 + level * 25;
+                    this.color = 'white';
+                    this.value = Math.floor(40 * goldMultiplier);
+                } else if (type === 'pharaoh') {
+                    this.baseSpeed = 1.5 + (level * 0.1);
+                    baseHealth = 250 + level * 40;
+                    this.color = 'gold';
+                    this.value = Math.floor(60 * goldMultiplier);
+                } else if (type === 'alien') {
+                    this.baseSpeed = 2.5 + (level * 0.12);
+                    baseHealth = 150 + level * 25;
+                    this.color = 'lime';
+                    this.value = Math.floor(45 * goldMultiplier);
+                    this.flying = true;
+                } else if (type === 'robot') {
+                    this.baseSpeed = 2.0 + (level * 0.1);
+                    baseHealth = 200 + level * 30;
+                    this.color = 'silver';
+                    this.value = Math.floor(50 * goldMultiplier);
+                } else if (type === 'meteor') {
+                    this.baseSpeed = 3.5 + (level * 0.15);
+                    baseHealth = 100 + level * 15;
+                    this.color = 'orange';
+                    this.value = Math.floor(40 * goldMultiplier);
+                } else if (type === 'blackhole') {
+                    this.baseSpeed = 1.0 + (level * 0.05);
+                    baseHealth = 500 + level * 80;
+                    this.color = 'black';
+                    this.value = Math.floor(100 * goldMultiplier);
+                    this.width = 50;
+                    this.height = 50;
+                }
+                this.health = baseHealth * (1 + (stage - 1) * 0.2) * (1 + 0.1 * level);
+                this.baseSpeed *= (1 + (stage - 1) * 0.2);
+                this.health *= Math.pow(1.05, wave - 1);
+                this.baseSpeed *= Math.pow(1.02, wave - 1); // Reduced speed scaling from 1.05 to 1.02
+                this.speed = this.baseSpeed;
+                this.maxHealth = this.health;
+                if (stage === 2 && level < 4) {
+                    this.health *= 0.8;
+                    this.baseSpeed *= 0.8;
+                    this.speed = this.baseSpeed;
+                }
+            }
+            update() {
+                if (this.pathIndex < path.length - 1) {
+                    const target = path[this.pathIndex + 1];
+                    const dx = target.x - this.x;
+                    const dy = target.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < this.speed) {
+                        this.pathIndex++;
+                    } else {
+                        this.x += (dx / dist) * this.speed;
+                        this.y += (dy / dist) * this.speed;
+                    }
+                } else {
+                    lives--;
+                    this.remove();
+                }
+                const now = Date.now();
+                if (this.freezeTime > now) {
+                    this.speed = 0;
+                } else if (this.slowTime > now) {
+                    this.speed = this.baseSpeed * this.slowFactor;
+                } else {
+                    this.speed = this.baseSpeed;
+                }
+                this.animationFrame = (this.animationFrame + 0.1) % (Math.PI * 2);
+            }
+            draw() {
+                ctx.shadowColor = 'black';
+                ctx.shadowBlur = 5;
+                if (this.type === 'ant') {
+                    // Improved graphics: add gradient for body
+                    const grad = ctx.createLinearGradient(this.x - 15, this.y, this.x + 15, this.y);
+                    grad.addColorStop(0, 'darkgray');
+                    grad.addColorStop(1, 'black');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x - 10, this.y, 5, 3, 0, 0, Math.PI * 2);
+                    ctx.ellipse(this.x, this.y, 7, 4, 0, 0, Math.PI * 2);
+                    ctx.ellipse(this.x + 10, this.y, 8, 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'black';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y - 5);
+                    ctx.lineTo(this.x - 10, this.y);
+                    ctx.moveTo(this.x - 15, this.y + 5);
+                    ctx.lineTo(this.x - 10, this.y);
+                    ctx.stroke();
+                    for (let i = -1; i <= 1; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.x + i*5, this.y);
+                        ctx.lineTo(this.x + i*5 + Math.sin(this.animationFrame + i) * 10, this.y + 10);
+                        ctx.stroke();
+                    }
+                    // Add eyes
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 10, this.y - 3, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'mouse') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 15, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'pink';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 12, this.y - 8, 4, 0, Math.PI * 2);
+                    ctx.arc(this.x - 12, this.y + 8, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'pink';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 15, this.y);
+                    ctx.quadraticCurveTo(this.x + 25, this.y + Math.sin(this.animationFrame)*5, this.x + 35, this.y);
+                    ctx.stroke();
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y - 2);
+                    ctx.lineTo(this.x - 25, this.y - 4);
+                    ctx.moveTo(this.x - 15, this.y);
+                    ctx.lineTo(this.x - 25, this.y);
+                    ctx.moveTo(this.x - 15, this.y + 2);
+                    ctx.lineTo(this.x - 25, this.y + 4);
+                    ctx.stroke();
+                    // Add eyes and nose
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 15, this.y - 2, 1, 0, Math.PI * 2);
+                    ctx.arc(this.x - 15, this.y + 2, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(this.x - 15, this.y, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'spider') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 4, this.y - 4, 2, 0, Math.PI * 2);
+                    ctx.arc(this.x + 4, this.y - 4, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 3;
+                    for (let i = 0; i < 8; i++) {
+                        let angle = (i * Math.PI / 4) + this.animationFrame * 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(this.x, this.y);
+                        ctx.lineTo(this.x + Math.cos(angle) * 10, this.y + Math.sin(angle) * 10);
+                        ctx.lineTo(this.x + Math.cos(angle) * 20 + Math.sin(this.animationFrame + i)*5, this.y + Math.sin(angle) * 20);
+                        ctx.stroke();
+                    }
+                    // Add fangs
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 5, this.y + 5);
+                    ctx.lineTo(this.x - 8, this.y + 10);
+                    ctx.lineTo(this.x - 2, this.y + 10);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 5, this.y + 5);
+                    ctx.lineTo(this.x + 2, this.y + 10);
+                    ctx.lineTo(this.x + 8, this.y + 10);
+                    ctx.fill();
+                } else if (this.type === 'snail') {
+                    ctx.fillStyle = 'lightgreen';
+                    ctx.beginPath();
+                    ctx.ellipse(this.x + 10, this.y, 20, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'brown';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 10, this.y - 5, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'darkbrown';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(this.x - 10, this.y - 5, 15, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 20, this.y - 5, 2, 0, Math.PI * 2);
+                    ctx.arc(this.x + 20, this.y + 5, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Add shell texture
+                    ctx.strokeStyle = '#8B4513';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(this.x - 10, this.y - 5, 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (this.type === 'bird') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 15, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'skyblue';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 10, this.y);
+                    ctx.quadraticCurveTo(this.x - 20, this.y - 10 - Math.sin(this.animationFrame)*10, this.x - 30, this.y);
+                    ctx.quadraticCurveTo(this.x - 20, this.y + 10 + Math.sin(this.animationFrame)*10, this.x - 10, this.y);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 10, this.y);
+                    ctx.quadraticCurveTo(this.x + 20, this.y - 10 - Math.sin(this.animationFrame)*10, this.x + 30, this.y);
+                    ctx.quadraticCurveTo(this.x + 20, this.y + 10 + Math.sin(this.animationFrame)*10, this.x + 10, this.y);
+                    ctx.fill();
+                    ctx.fillStyle = 'yellow';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y - 2);
+                    ctx.lineTo(this.x - 25, this.y);
+                    ctx.lineTo(this.x - 15, this.y + 2);
+                    ctx.fill();
+                    // Add eyes
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 10, this.y - 3, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'wolf') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 15, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'pink';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 12, this.y - 8, 4, 0, Math.PI * 2);
+                    ctx.arc(this.x - 12, this.y + 8, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'pink';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 15, this.y);
+                    ctx.quadraticCurveTo(this.x + 25, this.y + Math.sin(this.animationFrame)*5, this.x + 35, this.y);
+                    ctx.stroke();
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y - 2);
+                    ctx.lineTo(this.x - 25, this.y - 4);
+                    ctx.moveTo(this.x - 15, this.y);
+                    ctx.lineTo(this.x - 25, this.y);
+                    ctx.moveTo(this.x - 15, this.y + 2);
+                    ctx.lineTo(this.x - 25, this.y + 4);
+                    ctx.stroke();
+                    // Add eyes and teeth
+                    ctx.fillStyle = 'yellow';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 15, this.y - 2, 1, 0, Math.PI * 2);
+                    ctx.arc(this.x - 15, this.y + 2, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y + 5);
+                    ctx.lineTo(this.x - 18, this.y + 10);
+                    ctx.lineTo(this.x - 12, this.y + 10);
+                    ctx.fill();
+                } else if (this.type === 'bear') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 5, this.y - 5, 3, 0, Math.PI * 2);
+                    ctx.arc(this.x + 5, this.y - 5, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 4;
+                    for (let i = 0; i < 8; i++) {
+                        let angle = (i * Math.PI / 4) + this.animationFrame * 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(this.x, this.y);
+                        ctx.lineTo(this.x + Math.cos(angle) * 12, this.y + Math.sin(angle) * 12);
+                        ctx.lineTo(this.x + Math.cos(angle) * 24 + Math.sin(this.animationFrame + i)*6, this.y + Math.sin(angle) * 24);
+                        ctx.stroke();
+                    }
+                    // Add claws
+                    ctx.fillStyle = 'gray';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 10, this.y + 10, 2, 0, Math.PI * 2);
+                    ctx.arc(this.x + 10, this.y + 10, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'snake') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 20, 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 15, this.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'darkgreen';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 15, this.y);
+                    ctx.quadraticCurveTo(this.x + 10, this.y + Math.sin(this.animationFrame)*5, this.x + 5, this.y);
+                    ctx.stroke();
+                    // Add scales
+                    ctx.fillStyle = 'limegreen';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'boss') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 10, this.y - 10, 5, 0, Math.PI * 2);
+                    ctx.arc(this.x + 10, this.y - 10, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y - 20);
+                    ctx.lineTo(this.x - 20, this.y - 30);
+                    ctx.lineTo(this.x - 10, this.y - 30);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 15, this.y - 20);
+                    ctx.lineTo(this.x + 10, this.y - 30);
+                    ctx.lineTo(this.x + 20, this.y - 30);
+                    ctx.fill();
+                    // Add spikes
+                    ctx.fillStyle = 'violet';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y - 25);
+                    ctx.lineTo(this.x - 5, this.y - 35);
+                    ctx.lineTo(this.x + 5, this.y - 35);
+                    ctx.fill();
+                } else if (this.type === 'scorpion') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 15, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Tail
+                    ctx.strokeStyle = 'black';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 15, this.y);
+                    ctx.quadraticCurveTo(this.x + 25, this.y - 10, this.x + 20, this.y - 20);
+                    ctx.stroke();
+                    // Stinger
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 20, this.y - 20, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Pincers
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 15, this.y - 5, 4, 0, Math.PI * 2);
+                    ctx.arc(this.x - 15, this.y + 5, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'vulture') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 15, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'gray';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 10, this.y);
+                    ctx.quadraticCurveTo(this.x - 20, this.y - 10 - Math.sin(this.animationFrame)*10, this.x - 30, this.y);
+                    ctx.quadraticCurveTo(this.x - 20, this.y + 10 + Math.sin(this.animationFrame)*10, this.x - 10, this.y);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 10, this.y);
+                    ctx.quadraticCurveTo(this.x + 20, this.y - 10 - Math.sin(this.animationFrame)*10, this.x + 30, this.y);
+                    ctx.quadraticCurveTo(this.x + 20, this.y + 10 + Math.sin(this.animationFrame)*10, this.x + 10, this.y);
+                    ctx.fill();
+                    ctx.fillStyle = 'yellow';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y - 2);
+                    ctx.lineTo(this.x - 25, this.y);
+                    ctx.lineTo(this.x - 15, this.y + 2);
+                    ctx.fill();
+                    // Add eyes
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 10, this.y - 3, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'camel') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 20, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Humps
+                    ctx.fillStyle = 'sandybrown';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 5, this.y - 5, 5, 0, Math.PI);
+                    ctx.arc(this.x + 5, this.y - 5, 5, 0, Math.PI);
+                    ctx.fill();
+                    // Legs
+                    ctx.fillStyle = 'sandybrown';
+                    ctx.fillRect(this.x - 10, this.y + 10, 5, 10);
+                    ctx.fillRect(this.x + 5, this.y + 10, 5, 10);
+                    // Head
+                    ctx.beginPath();
+                    ctx.ellipse(this.x - 15, this.y, 5, 3, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'sandworm') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 25, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Mouth
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 15, this.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Teeth
+                    ctx.fillStyle = 'white';
+                    for (let i = 0; i < 4; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.x - 15, this.y - 5 + i * 3);
+                        ctx.lineTo(this.x - 20, this.y - 5 + i * 3 + 1.5);
+                        ctx.lineTo(this.x - 15, this.y - 5 + i * 3 + 3);
+                        ctx.fill();
+                    }
+                } else if (this.type === 'mummy') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 15, 20, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Bandages
+                    ctx.strokeStyle = 'gray';
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i < 5; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.x - 15, this.y - 10 + i * 5);
+                        ctx.lineTo(this.x + 15, this.y - 10 + i * 5);
+                        ctx.stroke();
+                    }
+                    // Eyes
+                    ctx.fillStyle = 'yellow';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 5, this.y - 5, 2, 0, Math.PI * 2);
+                    ctx.arc(this.x + 5, this.y - 5, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'pharaoh') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.rect(this.x - 10, this.y - 10, 20, 30);
+                    ctx.fill();
+                    // Crown
+                    ctx.fillStyle = 'blue';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y - 15);
+                    ctx.lineTo(this.x - 10, this.y - 10);
+                    ctx.lineTo(this.x + 10, this.y - 10);
+                    ctx.fill();
+                    // Staff
+                    ctx.strokeStyle = 'gold';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 15, this.y);
+                    ctx.lineTo(this.x + 15, this.y + 20);
+                    ctx.stroke();
+                } else if (this.type === 'alien') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y, 15, 20, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Antennas
+                    ctx.strokeStyle = 'green';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 5, this.y - 10);
+                    ctx.lineTo(this.x - 10, this.y - 20);
+                    ctx.moveTo(this.x + 5, this.y - 10);
+                    ctx.lineTo(this.x + 10, this.y - 20);
+                    ctx.stroke();
+                    // Eyes
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 5, this.y - 5, 3, 0, Math.PI * 2);
+                    ctx.arc(this.x + 5, this.y - 5, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'robot') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.rect(this.x - 10, this.y - 10, 20, 30);
+                    ctx.fill();
+                    // Arms
+                    ctx.fillStyle = 'gray';
+                    ctx.fillRect(this.x - 15, this.y, 5, 15);
+                    ctx.fillRect(this.x + 10, this.y, 5, 15);
+                    // Eyes
+                    ctx.fillStyle = 'red';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 5, this.y - 5, 2, 0, Math.PI * 2);
+                    ctx.arc(this.x + 5, this.y - 5, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'meteor') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Craters
+                    ctx.fillStyle = 'darkorange';
+                    ctx.beginPath();
+                    ctx.arc(this.x - 5, this.y, 3, 0, Math.PI * 2);
+                    ctx.arc(this.x + 5, this.y - 5, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Trail
+                    ctx.strokeStyle = 'yellow';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 15, this.y);
+                    ctx.lineTo(this.x + 30, this.y);
+                    ctx.stroke();
+                } else if (this.type === 'blackhole') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 25, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Swirl
+                    ctx.strokeStyle = 'purple';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 15, 0, Math.PI * 1.5);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 10, 0, Math.PI);
+                    ctx.stroke();
+                }
+                ctx.shadowBlur = 0;
+                if (this.type === 'boss') {
+                    ctx.fillStyle = 'green';
+                    ctx.fillRect(this.x - 25, this.y - 35, 50 * (this.health / this.maxHealth), 10);
+                } else {
+                    ctx.fillStyle = 'green';
+                    ctx.fillRect(this.x - 15, this.y - 25, 30 * (this.health / this.maxHealth), 5);
+                }
+                const now = Date.now();
+                if (this.freezeTime > now) {
+                    ctx.strokeStyle = 'lightblue';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 15, this.y - 15);
+                    ctx.lineTo(this.x, this.y - 25);
+                    ctx.lineTo(this.x + 15, this.y - 15);
+                    ctx.lineTo(this.x + 15, this.y + 15);
+                    ctx.lineTo(this.x, this.y + 25);
+                    ctx.lineTo(this.x - 15, this.y + 15);
+                    ctx.closePath();
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(0, 191, 255, 0.3)';
+                    ctx.fill();
+                } else if (this.slowTime > now) {
+                    ctx.fillStyle = 'rgba(0, 191, 255, 0.3)';
+                    ctx.beginPath();
+                    const radius = this.type === 'boss' ? 30 : 20;
+                    ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            remove() {
+                enemies = enemies.filter(e => e !== this);
+            }
+        }
+
+        class Tower {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.width = 50;
+                this.height = 50;
+                this.type = type;
+                this.level = 1;
+                this.lastShot = 0;
+                this.animationFrame = 0;
+                this.baseCost = type === 'normal' ? 40 : type === 'splash' ? 70 : type === 'slow' ? 90 : type === 'sniper' ? 150 : type === 'farm' ? 100 : type === 'laser' ? 120 : type === 'chainsaw' ? 100 : 0;
+                this.range = type === 'normal' ? 96 : type === 'splash' ? 78 : type === 'slow' ? 120 : type === 'sniper' ? 180 : type === 'farm' ? 100 : type === 'laser' ? 150 : type === 'chainsaw' ? 60 : 0;
+                this.fireRate = type === 'normal' ? 700 : type === 'splash' ? 1400 : type === 'slow' ? 900 : type === 'sniper' ? 3000 : type === 'farm' ? Infinity : type === 'laser' ? 1000 : type === 'chainsaw' ? 500 : Infinity;
+                this.damage = type === 'normal' ? 30 : type === 'splash' ? 50 : type === 'slow' ? 20 : type === 'sniper' ? 100 : type === 'farm' ? 0 : type === 'laser' ? 40 : type === 'chainsaw' ? 20 : 0;
+                this.splash = type === 'splash';
+                this.splashRadius = this.splash ? 60 : type === 'slow' ? 50 : 0;
+                this.slowDuration = type === 'slow' ? 2000 : 0;
+                this.slowFactor = type === 'slow' ? 0.5 : 1;
+                this.freezeDuration = 0;
+                this.generateGold = type === 'farm' ? 15 : 0;
+                this.canHitFlying = type === 'normal' || type === 'sniper' || type === 'laser';
+                this.splashSlow = type === 'slow' ? true : false;
+                this.splashSlowRadius = type === 'slow' ? 50 : 0;
+                this.upgradePath = null; // null, 'a', 'b'
+                this.boostDamage = 1;
+                this.boostRate = 1;
+                this.boostRange = 1;
+                this.dotDamage = 0;
+                this.dotDuration = 0;
+                this.dotTicks = 0;
+                this.artilleryShots = 0;
+                this.nukeReady = false;
+                this.blizzardActive = false;
+                this.freezeTimer = 0;
+                this.lastParticle = 0;
+            }
+            getUpgradeCost() {
+                const multipliers = [1, 1.5, 2, 5];
+                return this.level < 5 ? Math.floor(this.baseCost * multipliers[this.level - 1]) : Infinity;
+            }
+            upgrade(path = null) {
+                const cost = this.getUpgradeCost();
+                if (this.level < 5 && gold >= cost) {
+                    gold -= cost;
+                    this.level++;
+                    this.damage *= 1.4;
+                    this.range *= 1.15;
+                    this.fireRate *= 0.85;
+                    if (this.splash) this.splashRadius *= 1.25;
+                    if (this.slowDuration) this.slowDuration *= 1.3;
+                    if (this.generateGold) this.generateGold *= 1.3;
+                    if (this.level === 5 && path) {
+                        this.upgradePath = path;
+                        if (this.type === 'normal') {
+                            if (path === 'firebomb') {
+                                this.dotDamage = this.damage * 0.2;
+                                this.dotDuration = 5000;
+                                this.dotTicks = 5;
+                                this.splashRadius = 30;
+                                this.splash = true;
+                            } else if (path === 'precision') {
+                                this.fireRate *= 0.7;
+                                this.damage *= 1.5;
+                            }
+                        } else if (this.type === 'splash') {
+                            if (path === 'artillery') {
+                                this.artilleryShots = 5;
+                                this.splashRadius = 20;
+                                this.fireRate /= 5;
+                            } else if (path === 'nuke') {
+                                this.damage *= 3;
+                                this.splashRadius *= 2;
+                                this.fireRate *= 2;
+                            }
+                        } else if (this.type === 'slow') {
+                            this.slowDuration *= 1.5;
+                            this.slowFactor *= 0.8;
+                            this.splashSlowRadius *= 1.5;
+                            if (path === 'blizzard') {
+                                this.damage *= 0.5;
+                                this.splashSlow = true;
+                                this.splashSlowRadius = 150;
+                                this.slowFactor = 0.3;
+                                this.slowDuration = 3000;
+                                this.blizzardActive = true;
+                                this.freezeDuration = 0;
+                            } else if (path === 'freeze') {
+                                this.freezeDuration = 1000;
+                                this.splashSlowRadius = 80;
+                                this.slowFactor = 0.6;
+                                this.slowDuration = 2000;
+                                this.freezeTimer = Date.now();
+                            }
+                        } else if (this.type === 'sniper') {
+                            if (path === 'precision') {
+                                this.damage *= 2;
+                                this.fireRate *= 1.5;
+                            } else if (path === 'rapidfire') {
+                                this.damage *= 0.5;
+                                this.fireRate *= 0.5;
+                            }
+                        } else if (this.type === 'laser') {
+                            if (path === 'fat') {
+                                this.damage *= 1.2;
+                            } else if (path === 'long') {
+                                this.range *= 2;
+                                this.damage *= 0.8;
+                            }
+                        } else if (this.type === 'farm') {
+                            if (path === 'rate') {
+                                this.boostRate = 0.5;
+                            } else if (path === 'damage') {
+                                this.boostDamage = 2;
+                            } else if (path === 'range') {
+                                this.boostRange = 2;
+                            }
+                        } else if (this.type === 'chainsaw') {
+                            if (path === 'rapid') {
+                                this.fireRate *= 0.5;
+                            } else if (path === 'death') {
+                                this.damage *= 3;
+                                this.fireRate *= 2;
+                            }
+                        }
+                    }
+                } else if (this.level >= 5) {
+                    alert('Maksimalt niveau nået!');
+                } else {
+                    alert('Ikke nok guld!');
+                }
+            }
+            shootLaser(target) {
+                const now = Date.now();
+                const dx = target.x - (this.x + 25);
+                const dy = target.y - (this.y + 25);
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const dirX = dx / dist;
+                const dirY = dy / dist;
+                const endX = this.x + 25 + dirX * this.range;
+                const endY = this.y + 25 + dirY * this.range;
+                const beamWidth = this.upgradePath === 'fat' ? 20 : 5;
+                const lineWidth = this.upgradePath === 'fat' ? 10 : 3;
+                lasers.push(new Laser(this, endX, endY, lineWidth, 'red'));
+                enemies.forEach(e => {
+                    if (e.flying && !this.canHitFlying) return;
+                    const aX = this.x + 25;
+                    const aY = this.y + 25;
+                    const abX = endX - aX;
+                    const abY = endY - aY;
+                    const acX = e.x - aX;
+                    const acY = e.y - aY;
+                    const proj = acX * abX + acY * abY;
+                    const len2 = abX * abX + abY * abY;
+                    const t = Math.max(0, Math.min(1, proj / len2));
+                    const pX = aX + t * abX;
+                    const pY = aY + t * abY;
+                    const dpX = e.x - pX;
+                    const dpY = e.y - pY;
+                    const distToLine = Math.sqrt(dpX * dpX + dpY * dpY);
+                    const distAlong = Math.sqrt((pX - aX) ** 2 + (pY - aY) ** 2);
+                    if (distToLine < beamWidth && distAlong <= this.range) {
+                        e.health -= this.damage * this.boostDamage;
+                        if (e.health <= 0) {
+                            score += e.value;
+                            gold += e.value;
+                            e.remove();
+                        }
+                    }
+                });
+            }
+            update() {
+                this.boostDamage = 1;
+                this.boostRate = 1;
+                this.boostRange = 1;
+                if (this.type === 'farm') return;
+                const now = Date.now();
+                if (now - this.lastShot > this.fireRate / this.boostRate) {
+                    if (this.type === 'chainsaw') {
+                        enemies.forEach(e => {
+                            const dx = e.x - (this.x + 25);
+                            const dy = e.y - (this.y + 25);
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            if (dist < this.range) {
+                                e.health -= this.damage * this.boostDamage;
+                                if (e.health <= 0) {
+                                    score += e.value;
+                                    gold += e.value;
+                                    e.remove();
+                                }
+                            }
+                        });
+                        this.lastShot = now;
+                    } else {
+                        const target = this.findTarget();
+                        if (target) {
+                            if (this.type === 'laser') {
+                                this.shootLaser(target);
+                            } else if (this.type === 'sniper' || (this.type === 'normal' && this.upgradePath === 'precision')) {
+                                const endX = target.x;
+                                const endY = target.y;
+                                lasers.push(new Laser(this, endX, endY, 2, 'yellow'));
+                                target.health -= this.damage * this.boostDamage;
+                                if (target.health <= 0) {
+                                    score += target.value;
+                                    gold += target.value;
+                                    target.remove();
+                                }
+                            } else {
+                                projectiles.push(new Projectile(this.x + 25, this.y + 25, target, this.type, this.damage * this.boostDamage, this.freezeDuration, this.splash, this.splashRadius, this.splashSlow, this.splashSlowRadius, this.dotDamage, this.dotDuration, this.dotTicks, this.upgradePath, this.slowDuration, this.slowFactor));
+                            }
+                            this.lastShot = now;
+                            this.animationFrame = 1;
+                            if (this.upgradePath === 'artillery' && this.artilleryShots > 0) {
+                                this.artilleryShots--;
+                                if (this.artilleryShots === 0) this.artilleryShots = 5;
+                            }
+                            if (this.upgradePath === 'nuke') {
+                                this.nukeReady = false;
+                                setTimeout(() => this.nukeReady = true, this.fireRate);
+                            }
+                            if (this.upgradePath === 'blizzard') {
+                                enemies.forEach(e => {
+                                    const dx = e.x - (this.x + 25);
+                                    const dy = e.y - (this.y + 25);
+                                    const dist = Math.sqrt(dx * dx + dy * dy);
+                                    if (dist < this.splashSlowRadius) {
+                                        e.slowTime = now + this.slowDuration;
+                                        e.slowFactor = this.slowFactor;
+                                    }
+                                });
+                                if (now - this.lastParticle > 100) {
+                                    for (let i = 0; i < 3; i++) {
+                                        const angle = Math.random() * Math.PI * 2;
+                                        const dist = Math.random() * this.splashSlowRadius;
+                                        const px = this.x + 25 + Math.cos(angle) * dist;
+                                        const py = this.y + 25 + Math.sin(angle) * dist;
+                                        const vx = 0;
+                                        const vy = 1 + Math.random();
+                                        particles.push(new Particle(px, py, vx, vy, 'white', 60 + Math.random() * 60));
+                                    }
+                                    this.lastParticle = now;
+                                }
+                            }
+                            if (this.upgradePath === 'freeze' && target) {
+                                if (now - this.freezeTimer > 3000) {
+                                    target.freezeTime = now + this.freezeDuration;
+                                    enemies.forEach(e => {
+                                        if (e !== target) {
+                                            const edx = e.x - target.x;
+                                            const edy = e.y - target.y;
+                                            const edist = Math.sqrt(edx * edx + edy * edy);
+                                            if (edist < this.splashSlowRadius) {
+                                                e.slowTime = now + this.slowDuration;
+                                                e.slowFactor = this.slowFactor;
+                                            }
+                                        }
+                                    });
+                                    this.freezeTimer = now;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (this.animationFrame > 0) this.animationFrame -= 0.1;
+            }
+            findTarget() {
+                let closest = null;
+                let minDist = Infinity;
+                enemies.forEach(e => {
+                    if (e.flying && !this.canHitFlying) return;
+                    const dx = e.x - (this.x + 25);
+                    const dy = e.y - (this.y + 25);
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < this.range && dist < minDist) {
+                        minDist = dist;
+                        closest = e;
+                    }
+                });
+                return closest;
+            }
+            sell() {
+                gold += this.baseCost * 0.75 * this.level;
+                towers = towers.filter(t => t !== this);
+            }
+            draw() {
+                ctx.shadowColor = 'black';
+                ctx.shadowBlur = 10;
+                const gradBody = ctx.createLinearGradient(this.x + 25, this.y, this.x + 25, this.y + 50);
+                gradBody.addColorStop(0, '#8B4513');
+                gradBody.addColorStop(1, '#A0522D');
+                ctx.fillStyle = gradBody;
+                ctx.beginPath();
+                ctx.ellipse(this.x + 25, this.y + 30, 20, 25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x + 25, this.y + 15, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x + 10, this.y + 15, 5, 0, Math.PI * 2);
+                ctx.arc(this.x + 40, this.y + 15, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'brown';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(this.x + 10, this.y + 15);
+                ctx.lineTo(this.x + 10, this.y + 5);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(this.x + 40, this.y + 15);
+                ctx.lineTo(this.x + 40, this.y + 5);
+                ctx.stroke();
+                ctx.fillStyle = '#D2B48C';
+                ctx.beginPath();
+                ctx.arc(this.x + 25, this.y + 18, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = 'black';
+                ctx.beginPath();
+                ctx.arc(this.x + 20, this.y + 15, 2, 0, Math.PI * 2);
+                ctx.arc(this.x + 30, this.y + 15, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'black';
+                ctx.beginPath();
+                ctx.arc(this.x + 25, this.y + 25, 5, 0, Math.PI);
+                ctx.stroke();
+                ctx.strokeStyle = 'white';
+                ctx.beginPath();
+                ctx.moveTo(this.x + 20, this.y + 20);
+                ctx.lineTo(this.x + 30, this.y + 20);
+                ctx.stroke();
+
+                if (this.type === 'normal') {
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 30, this.y + 15);
+                    ctx.quadraticCurveTo(this.x + 40 + this.animationFrame * 5, this.y + 20, this.x + 30, this.y + 25);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 25, this.y + 20);
+                    ctx.lineTo(this.x + 35, this.y + 20);
+                    ctx.stroke();
+                    if (this.upgradePath === 'firebomb') {
+                        ctx.fillStyle = 'orange';
+                        ctx.beginPath();
+                        ctx.arc(this.x + 35, this.y + 20, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Add shine
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 30, this.y + 20, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'splash') {
+                    ctx.fillStyle = '#555';
+                    ctx.fillRect(this.x + 30 - this.animationFrame * 3, this.y + 10, 25, 12);
+                    ctx.fillStyle = '#FF4500';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 30 - this.animationFrame * 3 + 25, this.y + 16, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (this.upgradePath === 'nuke') {
+                        ctx.fillStyle = 'red';
+                        ctx.beginPath();
+                        ctx.arc(this.x + 30, this.y + 10, 8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Add metal shine
+                    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 40, this.y + 12, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'slow') {
+                    ctx.fillStyle = '#00BFFF';
+                    ctx.fillRect(this.x + 30, this.y + 10, 25, 12);
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 40, this.y + 16, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (this.upgradePath === 'blizzard') {
+                        ctx.fillStyle = 'lightblue';
+                        ctx.beginPath();
+                        ctx.arc(this.x + 25, this.y + 25, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Add ice effects
+                    ctx.fillStyle = 'rgba(173,216,230,0.5)';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 35, this.y + 15, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'sniper') {
+                    ctx.fillStyle = '#333';
+                    ctx.fillRect(this.x + 30, this.y + 10, 30, 8);
+                    ctx.fillRect(this.x + 20, this.y + 15, 10, 10);
+                    ctx.fillStyle = 'silver';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 50, this.y + 14, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (this.upgradePath === 'precision') {
+                        ctx.fillStyle = 'gold';
+                        ctx.beginPath();
+                        ctx.arc(this.x + 50, this.y + 14, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Add scope shine
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 50, this.y + 14, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'farm') {
+                    ctx.fillStyle = '#006400';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 25, this.y + 10, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 25, this.y + 30, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#FFFF00';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 20, this.y + 35, 5, 0, Math.PI * 2);
+                    ctx.arc(this.x + 30, this.y + 25, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Boost aura
+                    ctx.beginPath();
+                    ctx.arc(this.x + 25, this.y + 25, this.range, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255,215,0,0.3)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    // Add fruit details
+                    ctx.fillStyle = '#FF8C00';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 25, this.y + 30, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'laser') {
+                    ctx.fillStyle = '#FF0000';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 25, this.y + 10);
+                    ctx.lineTo(this.x + 15, this.y + 30);
+                    ctx.lineTo(this.x + 35, this.y + 30);
+                    ctx.fill();
+                    // Add glow
+                    ctx.shadowColor = 'red';
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                } else if (this.type === 'chainsaw') {
+                    ctx.fillStyle = '#A9A9A9';
+                    ctx.fillRect(this.x + 20, this.y + 10, 10, 30);
+                    ctx.fillStyle = '#FF0000';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 25, this.y + 40, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Improved chainsaw: add blade
+                    ctx.fillStyle = 'gray';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 25, this.y + 40);
+                    ctx.lineTo(this.x + 35, this.y + 45);
+                    ctx.lineTo(this.x + 35, this.y + 35);
+                    ctx.fill();
+                    for (let i = 0; i < 5; i++) {
+                        ctx.fillStyle = 'silver';
+                        ctx.beginPath();
+                        ctx.arc(this.x + 35, this.y + 40 - i * 2, 1, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = 'gold';
+                ctx.font = '14px Arial';
+                ctx.fillText('★'.repeat(this.level), this.x + 10, this.y + 60);
+
+                if (selectedTower === this) {
+                    ctx.beginPath();
+                    ctx.arc(this.x + 25, this.y + 25, this.range, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        class Projectile {
+            constructor(x, y, target, type, damage, freezeDuration = 0, splash = false, splashRadius = 0, splashSlow = false, splashSlowRadius = 0, dotDamage = 0, dotDuration = 0, dotTicks = 0, upgradePath = null, slowDuration = 0, slowFactor = 1) {
+                this.x = x;
+                this.y = y;
+                this.target = target;
+                this.speed = type === 'sniper' ? 10 : 8;
+                this.damage = damage;
+                this.type = type;
+                this.freezeDuration = freezeDuration;
+                this.splash = splash;
+                this.splashRadius = splashRadius;
+                this.splashSlow = splashSlow;
+                this.splashSlowRadius = splashSlowRadius;
+                this.dotDamage = dotDamage;
+                this.dotDuration = dotDuration;
+                this.dotTicks = dotTicks;
+                this.upgradePath = upgradePath;
+                this.slowDuration = slowDuration;
+                this.slowFactor = slowFactor;
+                this.trail = [];
+            }
+            update() {
+                if (!this.target || this.target.health <= 0) return this.remove();
+                const dx = this.target.x - this.x;
+                const dy = this.target.y - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < this.speed) {
+                    this.target.health -= this.damage;
+                    if (this.freezeDuration > 0) {
+                        this.target.freezeTime = Date.now() + this.freezeDuration;
+                    }
+                    if (this.splash) {
+                        enemies.forEach(e => {
+                            if (e !== this.target) {
+                                const edx = e.x - this.target.x;
+                                const edy = e.y - this.target.y;
+                                const edist = Math.sqrt(edx * edx + edy * edy);
+                                if (edist < this.splashRadius) {
+                                    e.health -= this.damage / 1.5;
+                                    if (e.health <= 0) {
+                                        score += e.value;
+                                        gold += e.value;
+                                        e.remove();
+                                    }
+                                }
+                            }
+                        });
+                        let size = 1;
+                        if (this.upgradePath === 'nuke') size = 3;
+                        if (this.upgradePath === 'artillery') size = 0.5;
+                        effects.push(new Effect(this.target.x, this.target.y, 'explosion', size));
+                    }
+                    if (this.splashSlow) {
+                        enemies.forEach(e => {
+                            const edx = e.x - this.target.x;
+                            const edy = e.y - this.target.y;
+                            const edist = Math.sqrt(edx * edx + edy * edy);
+                            if (edist < this.splashSlowRadius) {
+                                e.slowTime = Date.now() + this.slowDuration;
+                                e.slowFactor = this.slowFactor;
+                            }
+                        });
+                    }
+                    if (this.dotDamage > 0) {
+                        areas.push(new Area(this.target.x, this.target.y, this.splashRadius, this.dotDuration, this.dotDamage, this.dotTicks, 'burn'));
+                    }
+                    if (this.target.health <= 0) {
+                        score += this.target.value;
+                        gold += this.target.value;
+                        this.target.remove();
+                    }
+                    this.remove();
+                } else {
+                    this.x += (dx / dist) * this.speed;
+                    this.y += (dy / dist) * this.speed;
+                    this.trail.push({x: this.x, y: this.y});
+                    if (this.trail.length > 8) this.trail.shift();
+                }
+            }
+            draw() {
+                ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                this.trail.forEach((p, i) => {
+                    if (i === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.stroke();
+
+                if (this.type === 'normal') {
+                    ctx.fillStyle = 'brown';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x - 10, this.y - 5);
+                    ctx.lineTo(this.x - 10, this.y + 5);
+                    ctx.fill();
+                } else if (this.type === 'splash') {
+                    ctx.fillStyle = 'gray';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'slow') {
+                    ctx.fillStyle = 'lightblue';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'sniper') {
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            remove() {
+                projectiles = projectiles.filter(p => p !== this);
+            }
+        }
+
+        // Spawn wave
+        function spawnWave(bonus = 0) {
+            let numEnemies = Math.floor(enemiesPerWave * (1 + (stage - 1) * 0.2));
+            let types = stage === 1 ? (level === 1 ? ['ant', 'spider', 'mouse'] : ['ant', 'spider', 'mouse', 'snail']) : stage === 2 ? ['bird', 'wolf', 'bear', 'snake'] : stage === 3 ? ['scorpion', 'vulture', 'camel', 'sandworm'] : stage === 4 ? ['alien', 'robot', 'meteor', 'blackhole'] : [];
+            if (level >= 4 && stage === 1) {
+                types.push('bird');
+            }
+            const isBossWave = (level % 5 === 0);
+            const waveIndex = wave - 1;
+            for (let i = 0; i < numEnemies; i++) {
+                setTimeout(() => {
+                    const type = types[waveIndex % types.length];
+                    enemies.push(new Enemy(type));
+                }, i * 400);
+            }
+            if (isBossWave) {
+                setTimeout(() => {
+                    enemies.push(new Enemy('boss'));
+                }, numEnemies * 400);
+            }
+            enemiesPerWave += 3;
+            wave++;
+            if (wave % 5 === 0) {
+                level++;
+            }
+            gold += bonus;
+            generateFarmGold();
+        }
+
+        // Prep phase
+        function startPrepPhase() {
+            inPrepPhase = true;
+            prepTimerEl.style.display = 'block';
+            prepTime = 20;
+            prepTimerEl.textContent = `Forberedelsestid: ${prepTime}`;
+            prepTimer = setInterval(() => {
+                prepTime--;
+                prepTimerEl.textContent = `Forberedelsestid: ${prepTime}`;
+                if (prepTime <= 0) {
+                    clearInterval(prepTimer);
+                    prepTimerEl.style.display = 'none';
+                    inPrepPhase = false;
+                    spawnWave(0);
+                }
+            }, 1000);
+        }
+
+        // Update function extracted for multiple calls in fast mode
+        function updateGame() {
+            // Reset boosts
+            towers.forEach(t => {
+                t.boostDamage = 1;
+                t.boostRate = 1;
+                t.boostRange = 1;
+            });
+
+            // Apply farm boosts
+            towers.forEach(farm => {
+                if (farm.type === 'farm') {
+                    towers.forEach(t => {
+                        if (t !== farm) {
+                            const dx = (t.x + 25) - (farm.x + 25);
+                            const dy = (t.y + 25) - (farm.y + 25);
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            if (dist < farm.range) {
+                                if (farm.level < 5) {
+                                    t.boostDamage *= 1.2;
+                                    t.boostRate *= 0.8;
+                                } else {
+                                    if (farm.upgradePath === 'damage') {
+                                        t.boostDamage *= 1.5;
+                                    } else if (farm.upgradePath === 'rate') {
+                                        t.boostRate *= 0.6;
+                                    } else if (farm.upgradePath === 'range') {
+                                        t.range *= 1.3;
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Update and draw particles, effects, areas, lasers
+            particles = particles.filter(p => {
+                p.update();
+                if (p.lifetime > 0) {
+                    p.draw();
+                    return true;
+                }
+                return false;
+            });
+            effects = effects.filter(e => {
+                e.draw();
+                return e.update();
+            });
+            areas = areas.filter(a => {
+                a.draw();
+                return a.update();
+            });
+            lasers = lasers.filter(l => {
+                l.draw();
+                return l.update();
+            });
+
+            enemies.forEach(e => {
+                e.update();
+                e.draw();
+            });
+
+            towers.forEach(t => {
+                t.update();
+                t.draw();
+            });
+
+            projectiles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+        }
+
+        // Game loop
+        function gameLoop(timestamp) {
+            if (!gameRunning) return;
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const delta = timestamp - lastFrameTime;
+            if (delta > frameInterval) {
+                lastFrameTime = timestamp - (delta % frameInterval);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawBackground();
+                drawPath();
+
+                updateGame();
+                if (fastMode) {
+                    updateGame();
+                }
+
+                if (enemies.length === 0 && !inPrepPhase) {
+                    if (level === 11 && stage === 1) {
+                        gameRunning = false;
+                        startMenu.style.display = 'flex';
+                        startMenu.querySelector('h1').textContent = 'Act 1 Finished!';
+                        startMenu.querySelector('p').textContent = 'Din score: ' + score;
+                        startButton.textContent = 'Start Act 2';
+                        stats.style.display = 'none';
+                        towerMenu.style.display = 'none';
+                        cancelPlaceBtn.style.display = 'none';
+                        upgradeChoices.style.display = 'none';
+                        speedBtn.style.display = 'none';
+                        return;
+                    } else if (level === 11 && stage === 2) {
+                        gameRunning = false;
+                        startMenu.style.display = 'flex';
+                        startMenu.querySelector('h1').textContent = 'Act 2 Finished!';
+                        startMenu.querySelector('p').textContent = 'Din score: ' + score;
+                        startButton.textContent = 'Start Act 3';
+                        stats.style.display = 'none';
+                        towerMenu.style.display = 'none';
+                        cancelPlaceBtn.style.display = 'none';
+                        upgradeChoices.style.display = 'none';
+                        speedBtn.style.display = 'none';
+                        return;
+                    } else if (level === 11 && stage === 3) {
+                        gameRunning = false;
+                        startMenu.style.display = 'flex';
+                        startMenu.querySelector('h1').textContent = 'Act 3 Finished!';
+                        startMenu.querySelector('p').textContent = 'Din score: ' + score;
+                        startButton.textContent = 'Start Act 4';
+                        stats.style.display = 'none';
+                        towerMenu.style.display = 'none';
+                        cancelPlaceBtn.style.display = 'none';
+                        upgradeChoices.style.display = 'none';
+                        speedBtn.style.display = 'none';
+                        return;
+                    } else if (level === 11 && stage === 4) {
+                        gameRunning = false;
+                        startMenu.style.display = 'flex';
+                        startMenu.querySelector('h1').textContent = 'Game Completed!';
+                        startMenu.querySelector('p').textContent = 'Din score: ' + score;
+                        startButton.textContent = 'Restart Game';
+                        stats.style.display = 'none';
+                        towerMenu.style.display = 'none';
+                        cancelPlaceBtn.style.display = 'none';
+                        upgradeChoices.style.display = 'none';
+                        speedBtn.style.display = 'none';
+                        return;
+                    }
+                    startPrepPhase();
+                }
+
+                // Draw placement preview
+                if (placingTowerType) {
+                    let valid = !isOnPath(mouseX, mouseY) && !isOverlapping(mouseX, mouseY);
+                    ctx.globalAlpha = 0.5;
+                    drawPreviewTower(mouseX - 25, mouseY - 25, placingTowerType, valid ? 'rgba(0,255,0,0.5)' : 'rgba(255,0,0,0.5)');
+                    ctx.globalAlpha = 1;
+                }
+
+                scoreEl.textContent = score;
+                livesEl.textContent = lives;
+                goldEl.textContent = gold;
+                levelEl.textContent = level;
+                waveEl.textContent = wave;
+
+                if (lives <= 0) {
+                    clearInterval(prepTimer);
+                    gameRunning = false;
+                    finalScoreEl.textContent = score;
+                    gameOver.style.display = 'flex';
+                    stats.style.display = 'none';
+                    towerMenu.style.display = 'none';
+                    nextWaveBtn.style.display = 'none';
+                    cancelPlaceBtn.style.display = 'none';
+                    upgradeChoices.style.display = 'none';
+                    speedBtn.style.display = 'none';
+                    if (stage === 2) {
+                        startAct2Button.style.display = 'block';
+                    } else if (stage === 3) {
+                        startAct3Button.style.display = 'block';
+                    } else if (stage === 4) {
+                        startAct4Button.style.display = 'block';
+                    }
+                    return;
+                }
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        function drawPreviewTower(x, y, type, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.rect(x, y, 50, 50);
+            ctx.fill();
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.ellipse(x + 25, y + 30, 20, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 25, y + 15, 15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Event listeners for placement buttons
+        function setupPlaceButton(id, type) {
+            document.getElementById(id).addEventListener('click', () => {
+                if (gold >= getTowerCost(type)) {
+                    placingTowerType = type;
+                    cancelPlaceBtn.style.display = 'block';
+                }
+            });
+        }
+
+        function getTowerCost(type) {
+            return type === 'normal' ? 40 : type === 'splash' ? 70 : type === 'slow' ? 90 : type === 'sniper' ? 150 : type === 'farm' ? 100 : type === 'laser' ? 120 : type === 'chainsaw' ? 100 : 0;
+        }
+
+        setupPlaceButton('placeNormalTower', 'normal');
+        setupPlaceButton('placeSplashTower', 'splash');
+        setupPlaceButton('placeSlowTower', 'slow');
+        setupPlaceButton('placeSniperTower', 'sniper');
+        setupPlaceButton('placeFarmTower', 'farm');
+        setupPlaceButton('placeLaserTower', 'laser');
+        setupPlaceButton('placeChainsawTower', 'chainsaw');
+
+        upgradeBtn.addEventListener('click', () => {
+            if (selectedTower) {
+                if (selectedTower.level < 4) {
+                    selectedTower.upgrade();
+                } else if (selectedTower.level === 4 && !selectedTower.upgradePath) {
+                    upgradeChoices.style.display = 'block';
+                    choice3Btn.style.display = 'none';
+                    if (selectedTower.type === 'normal') {
+                        choice1Btn.textContent = 'Fire Bomb';
+                        choice2Btn.textContent = 'Precision';
+                        choice1Btn.onclick = () => {
+                            selectedTower.upgrade('firebomb');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice2Btn.onclick = () => {
+                            selectedTower.upgrade('precision');
+                            upgradeChoices.style.display = 'none';
+                        };
+                    } else if (selectedTower.type === 'splash') {
+                        choice1Btn.textContent = 'Artillery';
+                        choice2Btn.textContent = 'Nuke';
+                        choice1Btn.onclick = () => {
+                            selectedTower.upgrade('artillery');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice2Btn.onclick = () => {
+                            selectedTower.upgrade('nuke');
+                            upgradeChoices.style.display = 'none';
+                        };
+                    } else if (selectedTower.type === 'slow') {
+                        choice1Btn.textContent = 'Blizzard';
+                        choice2Btn.textContent = 'Freeze';
+                        choice1Btn.onclick = () => {
+                            selectedTower.upgrade('blizzard');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice2Btn.onclick = () => {
+                            selectedTower.upgrade('freeze');
+                            upgradeChoices.style.display = 'none';
+                        };
+                    } else if (selectedTower.type === 'sniper') {
+                        choice1Btn.textContent = 'Precision';
+                        choice2Btn.textContent = 'Rapid Fire';
+                        choice1Btn.onclick = () => {
+                            selectedTower.upgrade('precision');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice2Btn.onclick = () => {
+                            selectedTower.upgrade('rapidfire');
+                            upgradeChoices.style.display = 'none';
+                        };
+                    } else if (selectedTower.type === 'laser') {
+                        choice1Btn.textContent = 'Fat Beam';
+                        choice2Btn.textContent = 'Long Beam';
+                        choice1Btn.onclick = () => {
+                            selectedTower.upgrade('fat');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice2Btn.onclick = () => {
+                            selectedTower.upgrade('long');
+                            upgradeChoices.style.display = 'none';
+                        };
+                    } else if (selectedTower.type === 'farm') {
+                        choice3Btn.style.display = 'block';
+                        choice1Btn.textContent = 'Rate Boost';
+                        choice2Btn.textContent = 'Damage Boost';
+                        choice3Btn.textContent = 'Range Boost';
+                        choice1Btn.onclick = () => {
+                            selectedTower.upgrade('rate');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice2Btn.onclick = () => {
+                            selectedTower.upgrade('damage');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice3Btn.onclick = () => {
+                            selectedTower.upgrade('range');
+                            upgradeChoices.style.display = 'none';
+                        };
+                    } else if (selectedTower.type === 'chainsaw') {
+                        choice1Btn.textContent = 'Rapid Spin';
+                        choice2Btn.textContent = 'Death Spin';
+                        choice1Btn.onclick = () => {
+                            selectedTower.upgrade('rapid');
+                            upgradeChoices.style.display = 'none';
+                        };
+                        choice2Btn.onclick = () => {
+                            selectedTower.upgrade('death');
+                            upgradeChoices.style.display = 'none';
+                        };
+                    }
+                } else {
+                    selectedTower.upgrade();
+                }
+                // Update upgrade button text after upgrade
+                const upgradeCost = selectedTower.getUpgradeCost();
+                if (selectedTower.level >= 5) {
+                    upgradeBtn.textContent = 'Maks Level';
+                } else {
+                    upgradeBtn.textContent = `Opgrader Tårn (${upgradeCost} guld)`;
+                }
+            }
+        });
+        sellBtn.addEventListener('click', () => {
+            if (selectedTower) {
+                selectedTower.sell();
+                selectedTower = null;
+                upgradeBtn.style.display = 'none';
+                sellBtn.style.display = 'none';
+                towerInfo.style.display = 'none';
+            }
+        });
+        nextWaveBtn.addEventListener('click', () => {
+            let bonus = 0;
+            if (inPrepPhase) {
+                bonus = prepTime * 3;
+                clearInterval(prepTimer);
+                prepTimerEl.style.display = 'none';
+                inPrepPhase = false;
+            }
+            spawnWave(bonus);
+        });
+
+        cancelPlaceBtn.addEventListener('click', () => {
+            placingTowerType = null;
+            cancelPlaceBtn.style.display = 'none';
+        });
+
+        speedBtn.addEventListener('click', () => {
+            fastMode = !fastMode;
+            speedBtn.textContent = fastMode ? '2x' : '1x';
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.touches[0].clientX - rect.left;
+            mouseY = e.touches[0].clientY - rect.top;
+        });
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            selectedTower = null;
+            upgradeBtn.style.display = 'none';
+            sellBtn.style.display = 'none';
+            towerInfo.style.display = 'none';
+            for (let t of towers) {
+                if (x > t.x && x < t.x + t.width && y > t.y && y < t.y + t.height) {
+                    selectedTower = t;
+                    upgradeBtn.style.display = 'block';
+                    sellBtn.style.display = 'block';
+                    const upgradeCost = t.getUpgradeCost();
+                    if (t.level >= 5) {
+                        upgradeBtn.textContent = 'Maks Level';
+                    } else {
+                        upgradeBtn.textContent = `Opgrader Tårn (${upgradeCost} guld)`;
+                    }
+                    towerInfo.innerHTML = `
+                        Type: ${t.type}
+                        Level: ${t.level}
+                        Damage: ${t.damage.toFixed(1)}
+                        Range: ${t.range.toFixed(0)}
+                        Fire Rate: ${t.fireRate.toFixed(0)}ms
+                    `;
+                    if (t.freezeDuration) towerInfo.innerHTML += `
+Freeze: ${t.freezeDuration / 1000}s`;
+                    if (t.splash) towerInfo.innerHTML += `
+Splash Radius: ${t.splashRadius}`;
+                    if (t.generateGold) towerInfo.innerHTML += `
+Gold Gen: ${t.generateGold}`;
+                    if (t.splashSlow) towerInfo.innerHTML += `
+Splash Slow Radius: ${t.splashSlowRadius}`;
+                    towerInfo.style.display = 'block';
+                    return;
+                }
+            }
+
+            if (placingTowerType) {
+                if (isOnPath(x, y)) {
+                    alert('Kan ikke placere tårn på ruten!');
+                    return;
+                }
+                if (isOverlapping(x, y)) {
+                    alert('Kan ikke placere for tæt på andet tårn!');
+                    return;
+                }
+                const cost = getTowerCost(placingTowerType);
+                if (gold >= cost) {
+                    towers.push(new Tower(x - 25, y - 25, placingTowerType));
+                    gold -= cost;
+                }
+            }
+        });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const x = e.changedTouches[0].clientX - rect.left;
+            const y = e.changedTouches[0].clientY - rect.top;
+
+            selectedTower = null;
+            upgradeBtn.style.display = 'none';
+            sellBtn.style.display = 'none';
+            towerInfo.style.display = 'none';
+            for (let t of towers) {
+                if (x > t.x && x < t.x + t.width && y > t.y && y < t.y + t.height) {
+                    selectedTower = t;
+                    upgradeBtn.style.display = 'block';
+                    sellBtn.style.display = 'block';
+                    const upgradeCost = t.getUpgradeCost();
+                    if (t.level >= 5) {
+                        upgradeBtn.textContent = 'Maks Level';
+                    } else {
+                        upgradeBtn.textContent = `Opgrader Tårn (${upgradeCost} guld)`;
+                    }
+                    towerInfo.innerHTML = `
+                        Type: ${t.type}
+                        Level: ${t.level}
+                        Damage: ${t.damage.toFixed(1)}
+                        Range: ${t.range.toFixed(0)}
+                        Fire Rate: ${t.fireRate.toFixed(0)}ms
+                    `;
+                    if (t.freezeDuration) towerInfo.innerHTML += `
+Freeze: ${t.freezeDuration / 1000}s`;
+                    if (t.splash) towerInfo.innerHTML += `
+Splash Radius: ${t.splashRadius}`;
+                    if (t.generateGold) towerInfo.innerHTML += `
+Gold Gen: ${t.generateGold}`;
+                    if (t.splashSlow) towerInfo.innerHTML += `
+Splash Slow Radius: ${t.splashSlowRadius}`;
+                    towerInfo.style.display = 'block';
+                    return;
+                }
+            }
+
+            if (placingTowerType) {
+                if (isOnPath(x, y)) {
+                    alert('Kan ikke placere tårn på ruten!');
+                    return;
+                }
+                if (isOverlapping(x, y)) {
+                    alert('Kan ikke placere for tæt på andet tårn!');
+                    return;
+                }
+                const cost = getTowerCost(placingTowerType);
+                if (gold >= cost) {
+                    towers.push(new Tower(x - 25, y - 25, placingTowerType));
+                    gold -= cost;
+                }
+            }
+        });
+
+        startButton.addEventListener('click', () => {
+            startMenu.style.display = 'none';
+            stats.style.display = 'block';
+            towerMenu.style.display = 'flex';
+            nextWaveBtn.style.display = 'block';
+            speedBtn.style.display = 'block';
+            if (startButton.textContent === 'Start Act 2') {
+                stage = 2;
+                path = act2path;
+                score = 0;
+                lives = 25;
+                gold = 150;
+                level = 1;
+                wave = 1;
+                enemies = [];
+                towers = [];
+                projectiles = [];
+                enemiesPerWave = 8;
+                placingTowerType = null;
+                lastWaveTime = 0;
+                inPrepPhase = false;
+            } else if (startButton.textContent === 'Start Act 3') {
+                stage = 3;
+                path = act3path;
+                score = 0;
+                lives = 25;
+                gold = 150;
+                level = 1;
+                wave = 1;
+                enemies = [];
+                towers = [];
+                projectiles = [];
+                enemiesPerWave = 8;
+                placingTowerType = null;
+                lastWaveTime = 0;
+                inPrepPhase = false;
+            } else if (startButton.textContent === 'Start Act 4') {
+                stage = 4;
+                path = act4path;
+                score = 0;
+                lives = 25;
+                gold = 150;
+                level = 1;
+                wave = 1;
+                enemies = [];
+                towers = [];
+                projectiles = [];
+                enemiesPerWave = 8;
+                placingTowerType = null;
+                lastWaveTime = 0;
+                inPrepPhase = false;
+            } else if (startButton.textContent === 'Restart Game') {
+                stage = 1;
+                path = act1path;
+                score = 0;
+                lives = 25;
+                gold = 150;
+                level = 1;
+                wave = 1;
+                enemies = [];
+                towers = [];
+                projectiles = [];
+                enemiesPerWave = 8;
+                placingTowerType = null;
+                lastWaveTime = 0;
+                inPrepPhase = false;
+            } else {
+                stage = 1;
+                path = act1path;
+                score = 0;
+                lives = 25;
+                gold = 150;
+                level = 1;
+                wave = 1;
+                enemies = [];
+                towers = [];
+                projectiles = [];
+                enemiesPerWave = 8;
+                placingTowerType = null;
+                lastWaveTime = 0;
+                inPrepPhase = false;
+            }
+            gameRunning = true;
+            startPrepPhase();
+            requestAnimationFrame(gameLoop);
+        });
+
+        restartButton.addEventListener('click', () => {
+            gameOver.style.display = 'none';
+            score = 0;
+            lives = 25;
+            gold = 150;
+            level = 1;
+            wave = 1;
+            stage = 1;
+            path = act1path;
+            enemies = [];
+            towers = [];
+            projectiles = [];
+            enemiesPerWave = 8;
+            placingTowerType = null;
+            selectedTower = null;
+            upgradeBtn.style.display = 'none';
+            sellBtn.style.display = 'none';
+            towerInfo.style.display = 'none';
+            cancelPlaceBtn.style.display = 'none';
+            upgradeChoices.style.display = 'none';
+            stats.style.display = 'block';
+            towerMenu.style.display = 'flex';
+            nextWaveBtn.style.display = 'block';
+            speedBtn.style.display = 'block';
+            gameRunning = true;
+            startPrepPhase();
+            requestAnimationFrame(gameLoop);
+        });
+
+        startAct2Button.addEventListener('click', () => {
+            gameOver.style.display = 'none';
+            stage = 2;
+            path = act2path;
+            score = 0;
+            lives = 25;
+            gold = 150;
+            level = 1;
+            wave = 1;
+            enemies = [];
+            towers = [];
+            projectiles = [];
+            enemiesPerWave = 8;
+            placingTowerType = null;
+            lastWaveTime = 0;
+            inPrepPhase = false;
+            stats.style.display = 'block';
+            towerMenu.style.display = 'flex';
+            nextWaveBtn.style.display = 'block';
+            speedBtn.style.display = 'block';
+            gameRunning = true;
+            startPrepPhase();
+            requestAnimationFrame(gameLoop);
+        });
+
+        startAct3Button.addEventListener('click', () => {
+            gameOver.style.display = 'none';
+            stage = 3;
+            path = act3path;
+            score = 0;
+            lives = 25;
+            gold = 150;
+            level = 1;
+            wave = 1;
+            enemies = [];
+            towers = [];
+            projectiles = [];
+            enemiesPerWave = 8;
+            placingTowerType = null;
+            lastWaveTime = 0;
+            inPrepPhase = false;
+            stats.style.display = 'block';
+            towerMenu.style.display = 'flex';
+            nextWaveBtn.style.display = 'block';
+            speedBtn.style.display = 'block';
+            gameRunning = true;
+            startPrepPhase();
+            requestAnimationFrame(gameLoop);
+        });
+
+        startAct4Button.addEventListener('click', () => {
+            gameOver.style.display = 'none';
+            stage = 4;
+            path = act4path;
+            score = 0;
+            lives = 25;
+            gold = 150;
+            level = 1;
+            wave = 1;
+            enemies = [];
+            towers = [];
+            projectiles = [];
+            enemiesPerWave = 8;
+            placingTowerType = null;
+            lastWaveTime = 0;
+            inPrepPhase = false;
+            stats.style.display = 'block';
+            towerMenu.style.display = 'flex';
+            nextWaveBtn.style.display = 'block';
+            speedBtn.style.display = 'block';
+            gameRunning = true;
+            startPrepPhase();
+            requestAnimationFrame(gameLoop);
+        });
+
+        function generateFarmGold() {
+            towers.forEach(t => {
+                if (t.type === 'farm') {
+                    gold += t.generateGold;
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
